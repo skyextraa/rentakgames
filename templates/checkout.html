@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout | RentakGames</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div id="sky">
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="island i1"></div><div class="island i2"></div>
+</div>
+
+<header class="navbar">
+  <a href="/" class="logo"><img src="{{ url_for('static', filename='rentakgames-logo.png') }}" alt="RentakGames"></a>
+  <nav><a href="/">← Back to Games</a></nav>
+  <button class="cart-button" onclick="window.location.href='/checkout'">🛒 <b id="count">0</b></button>
+</header>
+
+<main class="checkout-page">
+  <div class="checkout-title">
+    <span class="eyebrow">SECURE CHECKOUT</span>
+    <h1>Complete your rental</h1>
+    <p>Review your games, enter your details and choose your payment method.</p>
+  </div>
+
+  <div class="checkout-grid">
+    <section class="checkout-card">
+      <h2>Your Order</h2>
+      <div id="orderItems"></div>
+      <div class="checkout-total"><span>Total to pay</span><strong id="grandTotal">₹0</strong></div>
+      <button class="btn secondary full" onclick="window.location.href='/'">＋ Add More Games</button>
+    </section>
+
+    <section class="checkout-card">
+      <h2>Your Details</h2>
+      <label>Name</label>
+      <input id="customer" class="checkout-input" placeholder="Your full name">
+      <label>Mobile / WhatsApp</label>
+      <input id="phone" class="checkout-input" placeholder="10-digit mobile number" inputmode="numeric">
+
+      <h2 class="payment-title">Choose Payment</h2>
+
+      <div class="payment-option">
+        <div>
+          <b>📱 UPI</b>
+          <small>Google Pay • PhonePe • Paytm • BHIM</small>
+        </div>
+        <span>Recommended</span>
+      </div>
+
+      <div class="pay-box">
+        <div id="qr"></div>
+        <div>
+          <b>Pay ₹<span id="upiAmount">0</span></b>
+          <p>Scan the QR with any UPI app.</p>
+          <a id="upiButton" class="btn primary full" href="#">Open UPI App</a>
+        </div>
+      </div>
+
+      <button class="btn secondary full" onclick="paidWhatsApp()">I've Paid — Confirm on WhatsApp</button>
+
+      <div class="payment-note">
+        <b>UPI ID:</b> {{ upi_id }}<br>
+        <small>Payment is made directly through UPI. Automatic payment verification is not included in this basic version.</small>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+let cart = JSON.parse(localStorage.getItem("rentak_cart") || "[]");
+
+function money(n){return "₹"+n;}
+
+function renderOrder(){
+  document.getElementById("count").textContent = cart.length;
+  const box = document.getElementById("orderItems");
+  if(!cart.length){
+    box.innerHTML = "<div class='empty-checkout'><p>Your cart is empty.</p><a class='btn primary' href='/'>Browse Games</a></div>";
+    document.getElementById("grandTotal").textContent = "₹0";
+    return;
+  }
+  box.innerHTML = cart.map((x,i)=>`
+    <div class="order-item">
+      <img src="${x.image}" alt="">
+      <div>
+        <b>${x.name}</b>
+        <small>${x.type==='sale' ? 'One-time purchase' : x.days+' days rental'}</small>
+      </div>
+      <strong>${money(x.price)}</strong>
+    </div>`).join("");
+  const total = cart.reduce((s,x)=>s+x.price,0);
+  document.getElementById("grandTotal").textContent = money(total);
+  document.getElementById("upiAmount").textContent = total;
+  createUPI(total);
+}
+
+async function createUPI(amount){
+  const r = await fetch("/api/upi?amount="+amount);
+  const d = await r.json();
+  document.getElementById("upiButton").href = d.uri;
+  document.getElementById("qr").innerHTML = "";
+  new QRCode(document.getElementById("qr"), {text:d.uri,width:160,height:160});
+}
+
+async function paidWhatsApp(){
+  if(!cart.length) return alert("Your cart is empty.");
+  const customer = document.getElementById("customer").value.trim();
+  const phone = document.getElementById("phone").value.trim();
+  if(!customer || !phone) return alert("Please enter your name and mobile/WhatsApp number first.");
+
+  const r = await fetch("/api/whatsapp", {
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      customer_name: customer,
+      phone: phone,
+      items: cart
+    })
+  });
+  const d = await r.json();
+  window.open(d.url, "_blank");
+}
+
+renderOrder();
+</script>
+</body>
+</html>

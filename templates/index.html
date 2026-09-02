@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentakGames | GTA V & Minecraft Rentals</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div id="sky">
+  <div class="sun"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="island i1"><div class="tree">🌳</div></div>
+  <div class="island i2"></div>
+  <div class="bird b1">⌁</div><div class="bird b2">⌁</div>
+  <div id="sparkles"></div>
+</div>
+
+<header class="navbar">
+  <a href="/" class="logo"><img src="{{ url_for('static', filename='rentakgames-logo.png') }}" alt="RentakGames"></a>
+  <nav>
+    <a href="#games">Games</a><a href="#how">How It Works</a><a href="#payment">UPI</a><a href="#faq">FAQ</a>
+  </nav>
+  <button class="cart-button" onclick="openCart()">🛒 Cart <b id="count">0</b></button>
+</header>
+
+<section class="hero">
+  <div class="hero-text">
+    <span class="eyebrow">WELCOME TO RENTAKGAMES</span>
+    <h1>Rent games.<br><span>Play more.</span><br>Pay less.</h1>
+    <p>Choose GTA V or Minecraft Java Edition for rental, then pay easily with UPI.</p>
+    <div class="buttons">
+      <a href="#games" class="btn primary">🎮 Browse Games</a>
+      <a href="#how" class="btn secondary">How it works</a>
+    </div>
+    <div class="badges"><span>🛡️ Safe</span><span>⚡ Fast</span><span>₹ UPI</span></div>
+  </div>
+  <div class="hero-visual">
+    <div class="controller">🎮</div>
+    <div class="floating-island"><div class="treebig">🌳</div><div class="house">🏠</div></div>
+    <div class="balloon">🎈</div>
+  </div>
+</section>
+
+<section class="why">
+  <div>🎮 <b>Pick a game</b><small>Choose your favourite</small></div>
+  <div>📅 <b>Select duration</b><small>3 / 15 / 30 days</small></div>
+  <div>📱 <b>Pay with UPI</b><small>Quick checkout</small></div>
+  <div>🚀 <b>Play & enjoy</b><small>Get your rental details</small></div>
+</section>
+
+<section class="section" id="games">
+  <div class="heading">
+    <div><span class="eyebrow">GAME LIBRARY</span><h2>Popular Games</h2></div>
+    <input id="search" placeholder="🔎 Search games..." oninput="renderGames()">
+  </div>
+  
+  <div class="games" id="gameGrid"></div>
+</section>
+
+<section class="section how" id="how">
+  <div class="center"><span class="eyebrow">EASY RENTAL</span><h2>How it works</h2></div>
+  <div class="steps">
+    <article><i>1</i><span>🎮</span><h3>Choose</h3><p>Pick the game you want.</p></article>
+    <article><i>2</i><span>📅</span><h3>Choose</h3><p>Rent for 3, 15 or 30 days.</p></article>
+    <article><i>3</i><span>🛒</span><h3>Cart</h3><p>Review your rentals before paying.</p></article>
+    <article><i>4</i><span>📱</span><h3>Checkout</h3><p>Pay with your UPI app and confirm on WhatsApp.</p></article>
+  </div>
+</section>
+
+<section class="payment" id="payment">
+  <div><span class="eyebrow">UPI PAYMENT</span><h2>Pay in seconds.</h2><p>Use Google Pay, PhonePe, Paytm, BHIM or another UPI app from your phone. The checkout is mobile-friendly.</p></div>
+  <div class="upi-box"><b>G Pay</b><b>PhonePe</b><b>Paytm</b><b>BHIM</b></div>
+</section>
+
+<section class="section faq" id="faq">
+  <div class="center"><span class="eyebrow">HELP</span><h2>FAQ</h2></div>
+  <details><summary>How do I rent?</summary><p>Select a game and duration, add it to your cart, review the checkout and pay.</p></details>
+  <details><summary>Can I pay using any UPI app?</summary><p>Yes. The checkout provides a UPI payment request and QR code. On supported phones, “Open UPI App” can launch an installed UPI app.</p></details>
+  <details><summary>Does the website verify UPI automatically?</summary><p>No. This version sends the customer to UPI and lets them confirm the payment through WhatsApp. Automatic payment verification requires a payment gateway and server-side webhook.</p></details>
+  <details><summary>Can I rent games using a normal retail digital account?</summary><p>Not automatically. Your rental/delivery model must be authorized by the relevant publisher/platform terms.</p></details>
+</section>
+
+<footer>
+  <img src="{{ url_for('static', filename='rentakgames-logo.png') }}" alt="RentakGames">
+  <p>Rent games. Play more. Pay less.</p>
+  <p>© 2026 RentakGames</p>
+</footer>
+
+<div class="shade" id="shade" onclick="closeCart()"></div>
+<aside class="cart" id="cart">
+  <div class="cart-head"><h2>Your Cart</h2><button onclick="closeCart()">×</button></div>
+  <div id="cartItems"></div>
+  <div class="total"><span>Total</span><b id="total">₹0</b></div>
+  <button class="btn primary full" onclick="goCheckout()">Proceed to Checkout</button>
+  <button class="btn secondary full" onclick="clearCart()">Clear Cart</button>
+</aside>
+
+<script>
+const GAMES = {{ games|tojson }};
+let cart = JSON.parse(localStorage.getItem("rentak_cart") || "[]")
+  .filter(x => x.type === "rental" && ["minecraft","gta5"].includes(x.id));
+let filter = "all";
+
+function money(n){ return "₹" + n; }
+function save(){
+  localStorage.setItem("rentak_cart", JSON.stringify(cart));
+  renderCart();
+  document.getElementById("count").textContent = cart.length;
+}
+function setFilter(f,btn){
+  filter = f;
+  document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));
+  btn.classList.add("active");
+  renderGames();
+}
+function renderGames(){
+  const q = document.getElementById("search").value.toLowerCase();
+  const list = GAMES.filter(g => g.name.toLowerCase().includes(q));
+  document.getElementById("gameGrid").innerHTML = list.map(g => {
+    return `
+    <article class="card" data-game="${g.id}">
+      <div class="cover" style="background-image:url('${g.image}')"><span>RENT</span></div>
+      <div class="info">
+        <div><small>${g.genre}</small><em>★ ${g.rating}</em></div>
+        <h3>${g.name}</h3>
+        <div class="durations">
+          ${[3,15,30].map(d => `
+            <button class="${d===30?'selected':''}" onclick="chooseDuration('${g.id}',${d},this)">
+              ${d} Days<strong>${money(g.prices[d])}</strong>
+            </button>`).join("")}
+        </div>
+        <button class="btn primary full" onclick="rent('${g.id}',30)">Add to Cart</button>
+      </div>
+    </article>`;
+  }).join("");
+}
+function chooseDuration(id,days,btn){
+  btn.parentElement.querySelectorAll("button").forEach(x=>x.classList.remove("selected"));
+  btn.classList.add("selected");
+  const card = btn.closest(".card");
+  card.querySelector(".primary").setAttribute("onclick", `rent('${id}',${days})`);
+}
+function rent(id,days){
+  const g = GAMES.find(x=>x.id===id);
+  if(!g) return;
+  const old = cart.find(x=>x.id===id);
+  if(old){
+    old.days = days;
+    old.price = g.prices[days];
+  } else {
+    cart.push({id:g.id,name:g.name,type:g.type || 'rental',days,price:g.prices[days],image:g.image});
+  }
+  save();
+  openCart();
+}
+function renderCart(){
+  const box = document.getElementById("cartItems");
+  box.innerHTML = cart.length ? cart.map((x,i)=>`
+    <div class="cart-item">
+      <img src="${x.image}" alt="">
+      <div class="cart-item-main">
+        <b>${x.name}</b>
+        <small>${x.days+' days rental'} • ${money(x.price)}</small>
+        <div class="cart-actions">
+          <button onclick="changeDays(${i},-1)">−</button>
+          <button onclick="changeDays(${i},1)">+</button>
+          <button onclick="removeItem(${i})">Remove</button>
+        </div>
+      </div>
+    </div>`).join("") : "<p class='empty-cart'>Your cart is empty.</p>";
+  document.getElementById("total").textContent = money(cart.reduce((s,x)=>s+x.price,0));
+}
+function changeDays(i,dir){
+  const x = cart[i];
+  const g = GAMES.find(y=>y.id===x.id);
+  const options = [3,15,30];
+  let idx = options.indexOf(x.days);
+  idx = Math.max(0, Math.min(options.length-1, idx+dir));
+  x.days = options[idx];
+  x.price = g.prices[x.days];
+  save();
+}
+function removeItem(i){ cart.splice(i,1); save(); }
+function clearCart(){ cart=[]; save(); }
+function openCart(){ document.getElementById("cart").classList.add("open"); document.getElementById("shade").classList.add("open"); }
+function closeCart(){ document.getElementById("cart").classList.remove("open"); document.getElementById("shade").classList.remove("open"); }
+function goCheckout(){
+  if(!cart.length) return alert("Add a game first.");
+  window.location.href = "/checkout";
+}
+function particles(){
+  const box=document.getElementById("sparkles");
+  for(let i=0;i<45;i++){
+    let s=document.createElement("span");
+    s.className="spark";
+    s.style.left=Math.random()*100+"%";
+    s.style.top=Math.random()*100+"%";
+    s.style.animationDelay=Math.random()*5+"s";
+    box.appendChild(s);
+  }
+}
+renderGames();
+renderCart();
+particles();
+</script>
+</body>
+</html>
