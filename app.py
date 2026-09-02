@@ -24,6 +24,17 @@ GAMES = [
 def home():
     return render_template("index.html", games=GAMES)
 
+
+@app.route("/robots.txt")
+def robots():
+    return ("User-agent: *\nAllow: /\nSitemap: " + request.url_root.rstrip("/") + "/sitemap.xml\n", 200, {"Content-Type": "text/plain; charset=utf-8"})
+
+@app.route("/sitemap.xml")
+def sitemap():
+    base = request.url_root.rstrip("/")
+    xml = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>" + f"<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>{base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url><url><loc>{base}/checkout</loc><changefreq>monthly</changefreq><priority>0.6</priority></url></urlset>"
+    return (xml, 200, {"Content-Type": "application/xml; charset=utf-8"})
+
 @app.route("/checkout")
 def checkout_page():
     return render_template("checkout.html", upi_id=UPI_ID, upi_name=UPI_NAME)

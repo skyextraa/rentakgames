@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RentakGames | GTA V & Minecraft Rentals</title>
+<title>RentakGames - Game Rentals | GTA V & Minecraft</title>
+<meta name="description" content="RentakGames is a game rental website for affordable GTA V and Minecraft Java Edition rentals. Choose 3, 15 or 30 days and pay with UPI.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="{{ request.url_root }}">
+<meta property="og:type" content="website"><meta property="og:title" content="RentakGames - Game Rentals | GTA V & Minecraft"><meta property="og:description" content="Affordable GTA V and Minecraft Java Edition rentals with UPI checkout."><meta property="og:url" content="{{ request.url_root }}"><meta property="og:image" content="{{ url_for('static', filename='rentakgames-logo.png', _external=True) }}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="RentakGames - Game Rentals | GTA V & Minecraft"><meta name="twitter:description" content="Affordable game rentals for GTA V and Minecraft Java Edition."><meta name="twitter:image" content="{{ url_for('static', filename='rentakgames-logo.png', _external=True) }}">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"RentakGames","url":"{{ request.url_root }}","description":"Affordable game rentals for GTA V and Minecraft Java Edition with UPI checkout."}</script>
 <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -17,7 +23,7 @@
 </div>
 
 <header class="navbar">
-  <a href="/" class="logo"><img src="{{ url_for('static', filename='rentakgames-logo.png') }}" alt="RentakGames"></a>
+  <a href="/" class="logo"><img src="{{ url_for('static', filename='rentakgames-logo.png') }}" alt="RentakGames game rental website logo"></a>
   <nav>
     <a href="#games">Games</a><a href="#how">How It Works</a><a href="#payment">UPI</a><a href="#faq">FAQ</a>
   </nav>
@@ -27,8 +33,8 @@
 <section class="hero">
   <div class="hero-text">
     <span class="eyebrow">WELCOME TO RENTAKGAMES</span>
-    <h1>Rent games.<br><span>Play more.</span><br>Pay less.</h1>
-    <p>Choose GTA V or Minecraft Java Edition for rental, then pay easily with UPI.</p>
+    <h1>Game rentals.<br><span>Play more.</span><br>Pay less.</h1>
+    <p>Rent GTA V or Minecraft Java Edition for 3, 15 or 30 days. Choose your game, select a rental duration and pay easily with UPI.</p>
     <div class="buttons">
       <a href="#games" class="btn primary">🎮 Browse Games</a>
       <a href="#how" class="btn secondary">How it works</a>
@@ -51,7 +57,7 @@
 
 <section class="section" id="games">
   <div class="heading">
-    <div><span class="eyebrow">GAME LIBRARY</span><h2>Popular Games</h2></div>
+    <div><span class="eyebrow">RENT GAMES ONLINE</span><h2>Game Rentals</h2></div>
     <input id="search" placeholder="🔎 Search games..." oninput="renderGames()">
   </div>
   
@@ -82,7 +88,7 @@
 </section>
 
 <footer>
-  <img src="{{ url_for('static', filename='rentakgames-logo.png') }}" alt="RentakGames">
+  <img src="{{ url_for('static', filename='rentakgames-logo.png') }}" alt="RentakGames game rental website logo">
   <p>Rent games. Play more. Pay less.</p>
   <p>© 2026 RentakGames</p>
 </footer>
