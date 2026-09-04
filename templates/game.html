@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ game.name }} Rental | RentakGames</title>
+<meta name="description" content="{{ game.description }} Compare 3, 15 and 30 day rental options and see current pricing on RentakGames.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<link rel="canonical" href="{{ canonical_url }}">
+<link rel="icon" href="{{ url_for('static', filename='rentakgames-logo.png') }}" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ game.name }} Rental | RentakGames">
+<meta property="og:description" content="{{ game.description }} Compare rental durations and pricing on RentakGames.">
+<meta property="og:url" content="{{ canonical_url }}">
+<meta property="og:image" content="{{ game.image }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ game.name }} Rental | RentakGames">
+<meta name="twitter:description" content="{{ game.description }}">
+<meta name="twitter:image" content="{{ game.image }}">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@type":"WebPage",
+  "name":"{{ game.name }} Rental | RentakGames",
+  "description":"{{ game.description }}",
+  "url":"{{ canonical_url }}",
+  "isPartOf":{"@type":"WebSite","name":"RentakGames","url":"{{ request.url_root }}"},
+  "breadcrumb":{"@type":"BreadcrumbList","itemListElement":[
+    {"@type":"ListItem","position":1,"name":"Home","item":"{{ request.url_root }}"},
+    {"@type":"ListItem","position":2,"name":"{{ game.name }}","item":"{{ canonical_url }}"}
+  ]}
+}
+</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="navbar">
+  <a href="/" class="logo"><img src="{{ url_for('static', filename='rentakgames-logo.png') }}" alt="RentakGames game rental website logo"></a>
+  <nav><a href="/">Home</a><a href="/#games">Games</a><a href="/#how">How It Works</a><a href="/#faq">FAQ</a></nav>
+  <a class="cart-button" href="/#games">🛒 Browse Games</a>
+</header>
+
+<main>
+<section class="game-detail section">
+  <p class="breadcrumbs"><a href="/">Home</a> / {{ game.name }}</p>
+  <div class="game-detail-grid">
+    <div>
+      <img class="game-detail-image" src="{{ game.image }}" alt="{{ game.name }} game artwork" loading="eager">
+    </div>
+    <div class="game-detail-copy">
+      <span class="eyebrow">GAME RENTAL</span>
+      <h1>{{ game.name }} Rental</h1>
+      <p class="lead">{{ game.description }}</p>
+      <div class="price-list">
+        {% for d in [3,15,30] %}
+        <div><span>{{ d }} day rental</span><strong>₹{{ game.prices[d] }}</strong></div>
+        {% endfor %}
+      </div>
+      <p>Choose your rental duration from the available options on the homepage and continue to checkout. UPI payment is supported.</p>
+      <a href="/#games" class="btn primary">Choose {{ game.short_name }} duration</a>
+      <p class="notice">Availability and delivery/access terms depend on the rental model and applicable publisher/platform rules. Only use a rental arrangement that is authorized.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section content-section">
+  <span class="eyebrow">ABOUT THIS GAME</span>
+  <h2>{{ game.name }} rental information</h2>
+  <p>{{ game.description }} This page is designed to give visitors a clear overview of the available rental durations and current listed prices before they choose a rental.</p>
+  <h2>Rental durations and pricing</h2>
+  <p>RentakGames currently lists three rental periods for {{ game.name }}:</p>
+  <ul>
+    <li><strong>3 days:</strong> ₹{{ game.prices[3] }}</li>
+    <li><strong>15 days:</strong> ₹{{ game.prices[15] }}</li>
+    <li><strong>30 days:</strong> ₹{{ game.prices[30] }}</li>
+  </ul>
+  <h2>How to start</h2>
+  <ol>
+    <li>Return to the <a href="/#games">game rentals</a> section.</li>
+    <li>Select the duration you want.</li>
+    <li>Add the rental to your cart and review the checkout details.</li>
+    <li>Follow the payment and confirmation instructions shown at checkout.</li>
+  </ol>
+</section>
+
+<section class="section related">
+  <div class="center"><span class="eyebrow">MORE GAMES</span><h2>Other game rental</h2></div>
+  <div class="games">
+    {% for other in games if other.id != game.id %}
+    <article class="card">
+      <div class="cover" style="background-image:url('{{ other.image }}')"><span>RENT</span></div>
+      <div class="info">
+        <small>{{ other.genre }}</small>
+        <h3><a href="{{ url_for('game_page', slug=other.slug) }}">{{ other.name }}</a></h3>
+        <p>{{ other.description }}</p>
+        <a class="btn primary full" href="{{ url_for('game_page', slug=other.slug) }}">View rental details</a>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+</main>
+
+<footer>
+  <nav class="footer-links" aria-label="Footer navigation"><a href="/">Home</a><a href="/#games">Games</a><a href="/#faq">FAQ</a></nav>
+  <img src="{{ url_for('static', filename='rentakgames-logo.png') }}" alt="RentakGames game rental website logo">
+  <p>Rent games. Play more. Pay less.</p>
+  <p>© {{ year }} RentakGames</p>
+</footer>
+</body>
+</html>
